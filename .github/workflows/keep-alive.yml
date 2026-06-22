@@ -1,0 +1,19 @@
+name: Keep Render Alive
+
+on:
+  schedule:
+    - cron: '*/14 * * * *'  # every 14 min — Render sleeps at 15
+  workflow_dispatch:         # run manually from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping backend (real endpoint, not healthcheck)
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://moli-canteen-backend.onrender.com/api/products)
+          echo "Response: $STATUS"
+          if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 500 ]; then
+            echo "Unexpected status $STATUS"
+            exit 1
+          fi
